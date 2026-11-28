@@ -11,6 +11,7 @@ import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
 import org.fossify.phone.R
 import org.fossify.phone.extensions.getHandleToUse
+import org.fossify.phone.extensions.startGhostCallIfEnabled
 
 class DialerActivity : SimpleActivity() {
     private var callNumber: Uri? = null
@@ -20,6 +21,11 @@ class DialerActivity : SimpleActivity() {
 
         if (intent.action == Intent.ACTION_CALL && intent.data != null) {
             callNumber = intent.data
+
+            if (startGhostCallIfEnabled(intent.data.toString())) {
+                finish()
+                return
+            }
 
             // make sure Simple Dialer is the default Phone app before initiating an outgoing call
             if (!isDefaultDialer()) {

@@ -296,6 +296,21 @@
                 android:text="@string/calls" />
 
             <RelativeLayout
+                android:id="@+id/settings_ghost_mode_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_ghost_mode"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ghost_mode" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/settings_group_subsequent_calls_holder"
                 style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"

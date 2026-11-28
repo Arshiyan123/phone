@@ -27,6 +27,10 @@ fun SimpleActivity.startCallIntent(
     recipient: String,
     forceSimSelector: Boolean = false
 ) {
+    if (startGhostCallIfEnabled(recipient)) {
+        return
+    }
+
     if (isDefaultDialer()) {
         getHandleToUse(
             intent = null,
@@ -60,10 +64,16 @@ fun SimpleActivity.startCallWithConfirmationCheck(contact: Contact) {
             activity = this,
             callee = contact.getNameToDisplay()
         ) {
-            initiateCall(contact) { launchCallIntent(it) }
+            initiateCall(contact) { launchCallOrGhost(it) }
         }
     } else {
-        initiateCall(contact) { launchCallIntent(it) }
+        initiateCall(contact) { launchCallOrGhost(it) }
+    }
+}
+
+private fun BaseSimpleActivity.launchCallOrGhost(recipient: String) {
+    if (!startGhostCallIfEnabled(recipient)) {
+        launchCallIntent(recipient)
     }
 }
 
@@ -71,6 +81,10 @@ fun BaseSimpleActivity.callContactWithSim(
     recipient: String,
     useMainSIM: Boolean
 ) {
+    if (startGhostCallIfEnabled(recipient)) {
+        return
+    }
+
     handlePermission(PERMISSION_READ_PHONE_STATE) {
         val wantedSimIndex = if (useMainSIM) 0 else 1
         val handle = getAvailableSIMCardLabels()

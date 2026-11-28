@@ -122,6 +122,12 @@
             android:showOnLockScreen="true" />
 
         <activity
+            android:name=".activities.GhostCallActivity"
+            android:exported="false"
+            android:label="@string/ongoing_call"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".activities.DialpadActivity"
             android:exported="true"
             android:label="@string/dialpad"

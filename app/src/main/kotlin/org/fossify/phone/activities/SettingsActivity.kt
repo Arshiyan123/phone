@@ -102,6 +102,7 @@ class SettingsActivity : SimpleActivity() {
         setupDefaultTab()
         setupOnContactClick()
         setupDialPadOpen()
+        setupGhostMode()
         setupGroupSubsequentCalls()
         setupStartNameWithSurname()
         setupFormatPhoneNumbers()
@@ -282,6 +283,16 @@ class SettingsActivity : SimpleActivity() {
             settingsOpenDialpadAtLaunchHolder.setOnClickListener {
                 settingsOpenDialpadAtLaunch.toggle()
                 config.openDialPadAtLaunch = settingsOpenDialpadAtLaunch.isChecked
+            }
+        }
+    }
+
+    private fun setupGhostMode() {
+        binding.apply {
+            settingsGhostMode.isChecked = config.ghostMode
+            settingsGhostModeHolder.setOnClickListener {
+                settingsGhostMode.toggle()
+                config.ghostMode = settingsGhostMode.isChecked
             }
         }
     }
