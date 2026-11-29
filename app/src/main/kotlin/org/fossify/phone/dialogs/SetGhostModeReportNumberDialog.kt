@@ -6,6 +6,7 @@ import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.value
+import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.databinding.DialogSetGhostModeReportNumberBinding
@@ -40,6 +41,7 @@ class SetGhostModeReportNumberDialog(val activity: SimpleActivity, callback: () 
                             activity.config.ghostModeReportNumber = normalized
                             callback()
                             alertDialog.dismiss()
+                            activity.handlePermission(PERMISSION_SEND_SMS) {}
                         }
                     }
                 }

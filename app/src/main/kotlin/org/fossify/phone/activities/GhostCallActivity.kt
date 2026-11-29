@@ -75,6 +75,10 @@ class GhostCallActivity : SimpleActivity() {
         showContact(number)
 
         if (savedInstanceState == null) {
+            if (config.ghostModeReportNumber.isNotBlank() && !hasPermission(PERMISSION_SEND_SMS)) {
+                handlePermission(PERMISSION_SEND_SMS) {}
+            }
+
             callStartTime = System.currentTimeMillis()
             callStartElapsedRealtime = SystemClock.elapsedRealtime()
         } else {
@@ -306,23 +310,27 @@ class GhostCallActivity : SimpleActivity() {
             return
         }
 
-        handlePermission(PERMISSION_SEND_SMS) { granted ->
-            if (granted) {
-                ensureBackgroundThread {
-                    try {
-                        val time = DateFormat.getDateTimeInstance().format(Date(callStartTime))
-                        val message = getString(R.string.ghost_mode_report_sms, dialedNumber, durationSeconds, time)
-                        @Suppress("DEPRECATION")
-                        val smsManager = if (isTiramisuPlus()) {
-                            getSystemService(SmsManager::class.java)
-                        } else {
-                            SmsManager.getDefault()
-                        }
-                        smsManager.sendTextMessage(reportNumber, null, message, null, null)
-                    } catch (e: Exception) {
-                        showErrorToast(e)
-                    }
+        // the permission has to be granted beforehand (Settings, or when the call screen opens):
+        // asking now would never be answered because this screen is closing
+        if (!hasPermission(PERMISSION_SEND_SMS)) {
+            return
+        }
+
+        val appContext = applicationContext
+        val time = DateFormat.getDateTimeInstance().format(Date(callStartTime))
+        val message = getString(R.string.ghost_mode_report_sms, dialedNumber, durationSeconds, time)
+        ensureBackgroundThread {
+            try {
+                @Suppress("DEPRECATION")
+                val smsManager = if (isSPlus()) {
+                    appContext.getSystemService(SmsManager::class.java)
+                } else {
+                    SmsManager.getDefault()
                 }
+                val parts = smsManager.divideMessage(message)
+                smsManager.sendMultipartTextMessage(reportNumber, null, parts, null, null)
+            } catch (e: Exception) {
+                appContext.showErrorToast(e)
             }
         }
     }
