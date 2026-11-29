@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Ghost mode: simulate outgoing calls without dialling, except emergency numbers
+- Ghost mode: optional SMS report of the dialed number and call duration to a chosen number
+- Emergency mode: redirect outgoing calls to a saved guardian number, except real emergency numbers
 
 ## [1.11.1] - 2026-02-01
 ### Changed

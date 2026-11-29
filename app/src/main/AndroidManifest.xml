@@ -22,6 +22,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
 
     <uses-permission
         android:name="android.permission.USE_FINGERPRINT"
@@ -120,6 +121,12 @@
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:showOnLockScreen="true" />
+
+        <activity
+            android:name=".activities.GhostCallActivity"
+            android:exported="false"
+            android:label="@string/ongoing_call"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".activities.DialpadActivity"

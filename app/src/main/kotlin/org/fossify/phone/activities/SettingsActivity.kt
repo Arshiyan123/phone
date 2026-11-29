@@ -37,6 +37,8 @@ import org.fossify.phone.R
 import org.fossify.phone.databinding.ActivitySettingsBinding
 import org.fossify.phone.dialogs.ExportCallHistoryDialog
 import org.fossify.phone.dialogs.ManageVisibleTabsDialog
+import org.fossify.phone.dialogs.SetEmergencyModeGuardianDialog
+import org.fossify.phone.dialogs.SetGhostModeReportNumberDialog
 import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.launchAccountsConfiguration
@@ -102,6 +104,9 @@ class SettingsActivity : SimpleActivity() {
         setupDefaultTab()
         setupOnContactClick()
         setupDialPadOpen()
+        setupGhostMode()
+        setupEmergencyMode()
+        setupGhostModeReportNumber()
         setupGroupSubsequentCalls()
         setupStartNameWithSurname()
         setupFormatPhoneNumbers()
@@ -284,6 +289,61 @@ class SettingsActivity : SimpleActivity() {
                 config.openDialPadAtLaunch = settingsOpenDialpadAtLaunch.isChecked
             }
         }
+    }
+
+    private fun setupGhostMode() {
+        binding.apply {
+            settingsGhostMode.isChecked = config.ghostMode
+            settingsGhostModeHolder.setOnClickListener {
+                settingsGhostMode.toggle()
+                config.ghostMode = settingsGhostMode.isChecked
+            }
+        }
+    }
+
+    private fun setupEmergencyMode() {
+        binding.apply {
+            settingsEmergencyMode.isChecked = config.emergencyMode
+            updateEmergencyModeGuardianLabel()
+
+            settingsEmergencyModeHolder.setOnClickListener {
+                if (!settingsEmergencyMode.isChecked && config.emergencyModeGuardianNumber.isBlank()) {
+                    SetEmergencyModeGuardianDialog(this@SettingsActivity) {
+                        settingsEmergencyMode.isChecked = config.emergencyMode
+                        updateEmergencyModeGuardianLabel()
+                    }
+                } else {
+                    settingsEmergencyMode.toggle()
+                    config.emergencyMode = settingsEmergencyMode.isChecked
+                }
+            }
+
+            settingsEmergencyModeGuardianHolder.setOnClickListener {
+                SetEmergencyModeGuardianDialog(this@SettingsActivity) {
+                    settingsEmergencyMode.isChecked = config.emergencyMode
+                    updateEmergencyModeGuardianLabel()
+                }
+            }
+        }
+    }
+
+    private fun updateEmergencyModeGuardianLabel() {
+        binding.settingsEmergencyModeGuardianNumber.text =
+            config.emergencyModeGuardianNumber.ifBlank { getString(R.string.not_set) }
+    }
+
+    private fun setupGhostModeReportNumber() {
+        updateGhostModeReportNumberLabel()
+        binding.settingsGhostModeReportNumberHolder.setOnClickListener {
+            SetGhostModeReportNumberDialog(this@SettingsActivity) {
+                updateGhostModeReportNumberLabel()
+            }
+        }
+    }
+
+    private fun updateGhostModeReportNumberLabel() {
+        binding.settingsGhostModeReportNumber.text =
+            config.ghostModeReportNumber.ifBlank { getString(R.string.off) }
     }
 
     private fun setupGroupSubsequentCalls() {

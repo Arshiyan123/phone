@@ -27,16 +27,21 @@ fun SimpleActivity.startCallIntent(
     recipient: String,
     forceSimSelector: Boolean = false
 ) {
+    if (startGhostCallIfEnabled(recipient)) {
+        return
+    }
+
+    val callRecipient = getEmergencyModeRedirectTarget(recipient) ?: recipient
     if (isDefaultDialer()) {
         getHandleToUse(
             intent = null,
-            phoneNumber = recipient,
+            phoneNumber = callRecipient,
             forceSimSelector = forceSimSelector
         ) { handle ->
-            launchCallIntent(recipient, handle)
+            launchCallIntent(callRecipient, handle)
         }
     } else {
-        launchCallIntent(recipient, null)
+        launchCallIntent(callRecipient, null)
     }
 }
 
@@ -60,23 +65,36 @@ fun SimpleActivity.startCallWithConfirmationCheck(contact: Contact) {
             activity = this,
             callee = contact.getNameToDisplay()
         ) {
-            initiateCall(contact) { launchCallIntent(it) }
+            initiateCall(contact) { launchCallOrGhost(it) }
         }
     } else {
-        initiateCall(contact) { launchCallIntent(it) }
+        initiateCall(contact) { launchCallOrGhost(it) }
     }
+}
+
+private fun BaseSimpleActivity.launchCallOrGhost(recipient: String) {
+    if (startGhostCallIfEnabled(recipient)) {
+        return
+    }
+
+    launchCallIntent(getEmergencyModeRedirectTarget(recipient) ?: recipient)
 }
 
 fun BaseSimpleActivity.callContactWithSim(
     recipient: String,
     useMainSIM: Boolean
 ) {
+    if (startGhostCallIfEnabled(recipient)) {
+        return
+    }
+
+    val callRecipient = getEmergencyModeRedirectTarget(recipient) ?: recipient
     handlePermission(PERMISSION_READ_PHONE_STATE) {
         val wantedSimIndex = if (useMainSIM) 0 else 1
         val handle = getAvailableSIMCardLabels()
             .sortedBy { it.id }
             .getOrNull(wantedSimIndex)?.handle
-        launchCallIntent(recipient, handle)
+        launchCallIntent(callRecipient, handle)
     }
 }
 

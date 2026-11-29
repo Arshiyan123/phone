@@ -132,6 +132,22 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(DIALPAD_BEEPS, true)
         set(dialpadBeeps) = prefs.edit().putBoolean(DIALPAD_BEEPS, dialpadBeeps).apply()
 
+    var ghostMode: Boolean
+        get() = prefs.getBoolean(GHOST_MODE, false)
+        set(ghostMode) = prefs.edit().putBoolean(GHOST_MODE, ghostMode).apply()
+
+    var emergencyMode: Boolean
+        get() = prefs.getBoolean(EMERGENCY_MODE, false)
+        set(emergencyMode) = prefs.edit().putBoolean(EMERGENCY_MODE, emergencyMode).apply()
+
+    var emergencyModeGuardianNumber: String
+        get() = prefs.getString(EMERGENCY_MODE_GUARDIAN_NUMBER, "") ?: ""
+        set(number) = prefs.edit().putString(EMERGENCY_MODE_GUARDIAN_NUMBER, number).apply()
+
+    var ghostModeReportNumber: String
+        get() = prefs.getString(GHOST_MODE_REPORT_NUMBER, "") ?: ""
+        set(number) = prefs.edit().putString(GHOST_MODE_REPORT_NUMBER, number).apply()
+
     var alwaysShowFullscreen: Boolean
         get() = prefs.getBoolean(ALWAYS_SHOW_FULLSCREEN, false)
         set(alwaysShowFullscreen) = prefs.edit().putBoolean(ALWAYS_SHOW_FULLSCREEN, alwaysShowFullscreen).apply()

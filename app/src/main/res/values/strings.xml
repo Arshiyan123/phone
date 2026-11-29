@@ -95,4 +95,13 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="ghost_mode">Ghost mode (calls are not placed, except emergency)</string>
+    <string name="emergency_mode">Emergency mode (calls go to guardian instead, except real emergency numbers)</string>
+    <string name="emergency_mode_guardian_number">Guardian number</string>
+    <string name="not_set">Not set</string>
+    <string name="off">Off</string>
+    <string name="ghost_mode_report_number">Report number (SMS)</string>
+    <string name="ghost_mode_report_number_description">After every Ghost mode call, a text is sent to this number with the number that was dialed and how long it was before the call was ended. Leave blank to turn this off.</string>
+    <string name="ghost_mode_report_sms">Ghost mode call\nDialed: %1$s\nDuration: %2$ds\nAt: %3$s</string>
+
 </resources>

@@ -20,15 +20,19 @@ fun getCallContact(context: Context, call: Call?, callback: (CallContact) -> Uni
         return
     }
 
+    val handle = try {
+        call?.details?.handle?.toString()
+    } catch (e: NullPointerException) {
+        null
+    }
+
+    getCallContactByHandle(context, handle, callback)
+}
+
+fun getCallContactByHandle(context: Context, handle: String?, callback: (CallContact) -> Unit) {
     val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
     ensureBackgroundThread {
         val callContact = CallContact("", "", "", "")
-        val handle = try {
-            call?.details?.handle?.toString()
-        } catch (e: NullPointerException) {
-            null
-        }
-
         if (handle == null) {
             callback(callContact)
             return@ensureBackgroundThread

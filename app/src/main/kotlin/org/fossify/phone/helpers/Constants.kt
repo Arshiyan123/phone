@@ -19,6 +19,10 @@ const val DIALPAD_VIBRATION = "dialpad_vibration"
 const val DIALPAD_BEEPS = "dialpad_beeps"
 const val HIDE_DIALPAD_NUMBERS = "hide_dialpad_numbers"
 const val ALWAYS_SHOW_FULLSCREEN = "always_show_fullscreen"
+const val GHOST_MODE = "ghost_mode"
+const val EMERGENCY_MODE = "emergency_mode"
+const val EMERGENCY_MODE_GUARDIAN_NUMBER = "emergency_mode_guardian_number"
+const val GHOST_MODE_REPORT_NUMBER = "ghost_mode_report_number"
 
 const val ALL_TABS_MASK = TAB_CONTACTS or TAB_FAVORITES or TAB_CALL_HISTORY
 

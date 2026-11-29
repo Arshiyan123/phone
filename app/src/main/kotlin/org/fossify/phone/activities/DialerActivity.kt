@@ -10,7 +10,9 @@ import android.widget.Toast
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
 import org.fossify.phone.R
+import org.fossify.phone.extensions.getEmergencyModeRedirectTarget
 import org.fossify.phone.extensions.getHandleToUse
+import org.fossify.phone.extensions.startGhostCallIfEnabled
 
 class DialerActivity : SimpleActivity() {
     private var callNumber: Uri? = null
@@ -20,6 +22,11 @@ class DialerActivity : SimpleActivity() {
 
         if (intent.action == Intent.ACTION_CALL && intent.data != null) {
             callNumber = intent.data
+
+            if (startGhostCallIfEnabled(intent.data.toString())) {
+                finish()
+                return
+            }
 
             // make sure Simple Dialer is the default Phone app before initiating an outgoing call
             if (!isDefaultDialer()) {
@@ -42,13 +49,16 @@ class DialerActivity : SimpleActivity() {
                 return
             }
 
-            getHandleToUse(intent, callNumber.toString()) { handle ->
+            val redirectTarget = getEmergencyModeRedirectTarget(callNumber.toString())
+            val numberToCall = if (redirectTarget != null) Uri.fromParts("tel", redirectTarget, null) else callNumber
+
+            getHandleToUse(intent, numberToCall.toString()) { handle ->
                 if (handle != null) {
                     Bundle().apply {
                         putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
                         putBoolean(TelecomManager.EXTRA_START_CALL_WITH_VIDEO_STATE, false)
                         putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, false)
-                        telecomManager.placeCall(callNumber, this)
+                        telecomManager.placeCall(numberToCall, this)
                     }
                 }
                 finish()
