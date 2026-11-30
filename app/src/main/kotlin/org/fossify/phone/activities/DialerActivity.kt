@@ -13,6 +13,7 @@ import org.fossify.phone.R
 import org.fossify.phone.extensions.getEmergencyModeRedirectTarget
 import org.fossify.phone.extensions.getHandleToUse
 import org.fossify.phone.extensions.startGhostCallIfEnabled
+import org.fossify.phone.extensions.withDefaultCountryCode
 
 class DialerActivity : SimpleActivity() {
     private var callNumber: Uri? = null
@@ -49,10 +50,17 @@ class DialerActivity : SimpleActivity() {
                 return
             }
 
+            val dialedNumber = Uri.decode(callNumber.toString()).removePrefix("tel:")
             val redirectTarget = getEmergencyModeRedirectTarget(callNumber.toString())
-            val numberToCall = if (redirectTarget != null) Uri.fromParts("tel", redirectTarget, null) else callNumber
+            val numberWithCode = withDefaultCountryCode(dialedNumber)
+            val numberToCall = when {
+                redirectTarget != null -> Uri.fromParts("tel", redirectTarget, null)
+                numberWithCode != dialedNumber -> Uri.fromParts("tel", numberWithCode, null)
+                else -> callNumber
+            }
+            val simLookupNumber = if (redirectTarget != null) numberToCall else callNumber
 
-            getHandleToUse(intent, numberToCall.toString()) { handle ->
+            getHandleToUse(intent, simLookupNumber.toString()) { handle ->
                 if (handle != null) {
                     Bundle().apply {
                         putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)

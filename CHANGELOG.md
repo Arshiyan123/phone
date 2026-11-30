@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Ghost mode: simulate outgoing calls without dialling, except emergency numbers
+- Calls: numbers without a country code always get +91 added
 - Ghost mode: optional SMS report of the dialed number and call duration to a chosen number
 - Emergency mode: redirect outgoing calls to a saved guardian number, except real emergency numbers
 

@@ -31,11 +31,13 @@ fun SimpleActivity.startCallIntent(
         return
     }
 
-    val callRecipient = getEmergencyModeRedirectTarget(recipient) ?: recipient
+    val redirectTarget = getEmergencyModeRedirectTarget(recipient)
+    val callRecipient = redirectTarget ?: withDefaultCountryCode(recipient)
     if (isDefaultDialer()) {
         getHandleToUse(
             intent = null,
-            phoneNumber = callRecipient,
+            // the per-number SIM choice is saved under the number as it was stored or typed
+            phoneNumber = redirectTarget ?: recipient,
             forceSimSelector = forceSimSelector
         ) { handle ->
             launchCallIntent(callRecipient, handle)
@@ -77,7 +79,7 @@ private fun BaseSimpleActivity.launchCallOrGhost(recipient: String) {
         return
     }
 
-    launchCallIntent(getEmergencyModeRedirectTarget(recipient) ?: recipient)
+    launchCallIntent(getEmergencyModeRedirectTarget(recipient) ?: withDefaultCountryCode(recipient))
 }
 
 fun BaseSimpleActivity.callContactWithSim(
@@ -88,7 +90,7 @@ fun BaseSimpleActivity.callContactWithSim(
         return
     }
 
-    val callRecipient = getEmergencyModeRedirectTarget(recipient) ?: recipient
+    val callRecipient = getEmergencyModeRedirectTarget(recipient) ?: withDefaultCountryCode(recipient)
     handlePermission(PERMISSION_READ_PHONE_STATE) {
         val wantedSimIndex = if (useMainSIM) 0 else 1
         val handle = getAvailableSIMCardLabels()

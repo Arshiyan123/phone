@@ -59,6 +59,18 @@ fun normalizeGhostCallNumber(rawNumber: String): String {
 }
 
 /**
+ * The number to actually dial or show for a typed number, always with the +91 country code
+ * added. Emergency numbers are never changed.
+ */
+fun BaseSimpleActivity.withDefaultCountryCode(recipient: String): String {
+    if (isRealCallRequired(recipient)) {
+        return recipient
+    }
+
+    return normalizeGhostCallNumber(recipient)
+}
+
+/**
  * Shows the simulated call screen if Ghost mode applies to this number.
  * Returns false if the caller should place a real call.
  */
@@ -67,7 +79,7 @@ fun BaseSimpleActivity.startGhostCallIfEnabled(recipient: String): Boolean {
         return false
     }
 
-    val dialedNumber = normalizeGhostCallNumber(Uri.decode(recipient).removePrefix("tel:"))
+    val dialedNumber = withDefaultCountryCode(Uri.decode(recipient).removePrefix("tel:"))
     startActivity(GhostCallActivity.getStartIntent(this, dialedNumber))
     return true
 }
