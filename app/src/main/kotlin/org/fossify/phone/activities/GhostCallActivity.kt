@@ -228,7 +228,7 @@ class GhostCallActivity : SimpleActivity() {
 
     private fun showContact(number: String) {
         showAvatar("")
-        binding.callerNameLabel.text = number
+        binding.callerNameLabel.text = formatForDisplay(number)
         binding.callerNumber.beGone()
 
         getCallContactByHandle(applicationContext, "tel:$number") { contact ->
@@ -238,6 +238,10 @@ class GhostCallActivity : SimpleActivity() {
                 }
             }
         }
+    }
+
+    private fun formatForDisplay(phoneNumber: String): String {
+        return if (config.formatPhoneNumbers) phoneNumber.formatPhoneNumber() else phoneNumber
     }
 
     private fun showContactDetails(contact: CallContact) {
@@ -318,7 +322,7 @@ class GhostCallActivity : SimpleActivity() {
 
         val appContext = applicationContext
         val time = DateFormat.getDateTimeInstance().format(Date(callStartTime))
-        val message = getString(R.string.ghost_mode_report_sms, dialedNumber, durationSeconds, time)
+        val message = getString(R.string.ghost_mode_report_sms, formatForDisplay(dialedNumber), durationSeconds, time)
         ensureBackgroundThread {
             try {
                 @Suppress("DEPRECATION")
