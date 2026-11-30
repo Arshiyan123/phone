@@ -41,6 +41,9 @@ import org.fossify.phone.dialogs.SetEmergencyModeGuardianDialog
 import org.fossify.phone.dialogs.SetGhostModeReportNumberDialog
 import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
+import org.fossify.phone.extensions.createCallRedirectionRoleIntent
+import org.fossify.phone.extensions.isCallRedirectionRoleHeld
+import org.fossify.phone.extensions.isCallRedirectionRoleSupported
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
@@ -67,6 +70,13 @@ class SettingsActivity : SimpleActivity() {
                 importCallHistory(uri)
             }
         }
+
+    private val requestCallRedirectionRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        updateGhostModeOtherAppsLabel()
+        if (isCallRedirectionRoleHeld()) {
+            toast(R.string.ghost_mode_other_apps_enabled)
+        }
+    }
 
     private val saveDocument = registerForActivityResult(ActivityResultContracts.CreateDocument(CALL_HISTORY_FILE_TYPE)) { uri ->
         if (uri != null) {
@@ -106,6 +116,7 @@ class SettingsActivity : SimpleActivity() {
         setupDialPadOpen()
         setupGhostMode()
         setupEmergencyMode()
+        setupGhostModeOtherApps()
         setupGhostModeReportNumber()
         setupGroupSubsequentCalls()
         setupStartNameWithSurname()
@@ -297,6 +308,9 @@ class SettingsActivity : SimpleActivity() {
             settingsGhostModeHolder.setOnClickListener {
                 settingsGhostMode.toggle()
                 config.ghostMode = settingsGhostMode.isChecked
+                if (settingsGhostMode.isChecked) {
+                    askForCallRedirectionRoleIfNeeded()
+                }
             }
         }
     }
@@ -330,6 +344,33 @@ class SettingsActivity : SimpleActivity() {
     private fun updateEmergencyModeGuardianLabel() {
         binding.settingsEmergencyModeGuardianNumber.text =
             config.emergencyModeGuardianNumber.ifBlank { getString(R.string.not_set) }
+    }
+
+    private fun askForCallRedirectionRoleIfNeeded() {
+        if (isCallRedirectionRoleSupported() && !isCallRedirectionRoleHeld()) {
+            createCallRedirectionRoleIntent()?.let { requestCallRedirectionRole.launch(it) }
+        }
+    }
+
+    private fun setupGhostModeOtherApps() {
+        updateGhostModeOtherAppsLabel()
+        binding.settingsGhostModeOtherAppsHolder.setOnClickListener {
+            when {
+                !isCallRedirectionRoleSupported() -> toast(R.string.ghost_mode_other_apps_unsupported)
+                isCallRedirectionRoleHeld() -> toast(R.string.ghost_mode_other_apps_enabled)
+                else -> askForCallRedirectionRoleIfNeeded()
+            }
+        }
+    }
+
+    private fun updateGhostModeOtherAppsLabel() {
+        binding.settingsGhostModeOtherApps.text = getString(
+            when {
+                !isCallRedirectionRoleSupported() -> R.string.ghost_mode_other_apps_unsupported
+                isCallRedirectionRoleHeld() -> R.string.ghost_mode_other_apps_allowed
+                else -> R.string.ghost_mode_other_apps_not_allowed
+            }
+        )
     }
 
     private fun setupGhostModeReportNumber() {

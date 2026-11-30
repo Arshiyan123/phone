@@ -76,7 +76,7 @@ fun String.withDisplayCountryCode(): String {
  * The number to actually dial or show for a typed number, always with the +91 country code
  * added. Emergency numbers are never changed.
  */
-fun BaseSimpleActivity.withDefaultCountryCode(recipient: String): String {
+fun Context.withDefaultCountryCode(recipient: String): String {
     if (isRealCallRequired(recipient)) {
         return recipient
     }
