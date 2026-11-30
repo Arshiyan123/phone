@@ -44,18 +44,32 @@ fun normalizeGhostCallNumber(rawNumber: String): String {
         return rawNumber.trim()
     }
 
-    return when {
-        number.startsWith("+") -> number
-        number.startsWith("00") -> "+" + number.substring(2)
-        else -> {
-            val national = number.removePrefix("0")
-            when {
-                national.length < 8 -> number
-                national.length == 12 && national.startsWith("91") -> "+$national"
-                else -> DEFAULT_COUNTRY_PREFIX + national
-            }
-        }
+    var digits = number.filter { it.isDigit() }
+    if (!number.startsWith("+") && digits.startsWith("00")) {
+        digits = digits.substring(2)
     }
+
+    val isTollFree = !number.startsWith("+") && digits.length == 11 &&
+        (digits.startsWith("1800") || digits.startsWith("1860"))
+
+    return when {
+        digits.length < 8 -> number
+        digits.length == 12 && digits.startsWith("91") -> "+$digits"
+        digits.length == 11 && digits.startsWith("0") -> DEFAULT_COUNTRY_PREFIX + digits.drop(1)
+        isTollFree -> DEFAULT_COUNTRY_PREFIX + digits
+        digits.length > 10 -> DEFAULT_COUNTRY_PREFIX + digits.takeLast(10)
+        else -> DEFAULT_COUNTRY_PREFIX + digits
+    }
+}
+
+/**
+ * For showing a number that may have been dialed by another app or in an old call: adds +91 when
+ * it has no country code. Anything that is not a plain number (private or unknown callers,
+ * short codes) is returned as it is. Only the display changes, never the stored call.
+ */
+fun String.withDisplayCountryCode(): String {
+    val normalized = normalizeGhostCallNumber(this)
+    return if (normalized.startsWith("+")) normalized else this
 }
 
 /**

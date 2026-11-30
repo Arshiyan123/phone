@@ -12,6 +12,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.phone.R
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.isConference
+import org.fossify.phone.extensions.withDisplayCountryCode
 import org.fossify.phone.models.CallContact
 
 fun getCallContact(context: Context, call: Call?, callback: (CallContact) -> Unit) {
@@ -41,6 +42,8 @@ fun getCallContactByHandle(context: Context, handle: String?, callback: (CallCon
         val uri = Uri.decode(handle)
         if (uri.startsWith("tel:")) {
             val number = uri.substringAfter("tel:")
+            // shown with +91 even if the call was started by another app without a country code
+            val displayNumber = number.withDisplayCountryCode()
             ContactsHelper(context).getContacts(getAll = true, showOnlyContactsWithNumbers = true) { contacts ->
                 val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
                 if (privateContacts.isNotEmpty()) {
@@ -57,9 +60,9 @@ fun getCallContactByHandle(context: Context, handle: String?, callback: (CallCon
                 }
 
                 callContact.number = if (context.config.formatPhoneNumbers) {
-                    number.formatPhoneNumber()
+                    displayNumber.formatPhoneNumber()
                 } else {
-                    number
+                    displayNumber
                 }
 
                 val contact = contacts.firstOrNull { it.doesHavePhoneNumber(number) }

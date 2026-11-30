@@ -57,6 +57,7 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.getDayCode
 import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
+import org.fossify.phone.extensions.withDisplayCountryCode
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.interfaces.RefreshItemsListener
@@ -465,11 +466,14 @@ class RecentCallsAdapter(
                 val matchingContact = findContactByCall(call)
                 val name = matchingContact?.getNameToDisplay() ?: call.name
                 val formatPhoneNumbers = activity.config.formatPhoneNumbers
-                var nameToShow = if (name == call.phoneNumber && formatPhoneNumbers) {
-                    SpannableString(name.formatPhoneNumber())
+                // numbers without a saved name are shown with +91, whichever app made the call
+                val displayNumber = call.phoneNumber.withDisplayCountryCode()
+                val shownName = if (name == call.phoneNumber) {
+                    if (formatPhoneNumbers) displayNumber.formatPhoneNumber() else displayNumber
                 } else {
-                    SpannableString(name)
+                    name
                 }
+                var nameToShow = SpannableString(shownName)
                 val shouldShowDuration = call.type != Calls.MISSED_TYPE && call.type != Calls.REJECTED_TYPE && call.duration > 0
 
                 if (refreshItemsListener == null) {
@@ -483,9 +487,9 @@ class RecentCallsAdapter(
                         ?.let { ", $it" }
                         .orEmpty()
 
-                    nameToShow = SpannableString("$name$typePart$numPart")
+                    nameToShow = SpannableString("$shownName$typePart$numPart")
                 } else if (call.specificType.isNotBlank()) {
-                    nameToShow = SpannableString("$name - ${call.specificType}")
+                    nameToShow = SpannableString("$shownName - ${call.specificType}")
                 }
 
                 if (call.groupedCalls != null) {
@@ -536,7 +540,7 @@ class RecentCallsAdapter(
                     val defaultCountryCode = locale.country
                     val phoneNumber = try {
                         phoneNumberUtilInstance
-                            .parse(call.phoneNumber, defaultCountryCode)
+                            .parse(displayNumber, defaultCountryCode)
                     } catch (_: NumberParseException) {
                         null
                     }
